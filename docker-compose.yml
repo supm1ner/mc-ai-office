@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  server:
+    build: ./server
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./workspace:/app/workspace
+      - ./office.db:/app/office.db
+    env_file: .env
+    restart: unless-stopped
+
+  ceo:
+    build: ./agents
+    command: node ceo/index.js
+    env_file: .env
+    depends_on: [server]
+    restart: unless-stopped
+
+  developer:
+    build: ./agents
+    command: node developer/index.js
+    env_file: .env
+    volumes:
+      - ./workspace:/workspace
+    depends_on: [server]
+    restart: unless-stopped
+
+  qa:
+    build: ./agents
+    command: node qa/index.js
+    env_file: .env
+    depends_on: [server]
+    restart: unless-stopped
+
+  designer:
+    build: ./agents
+    command: node designer/index.js
+    env_file: .env
+    depends_on: [server]
+    restart: unless-stopped
+
+  manager:
+    build: ./agents
+    command: node manager/index.js
+    env_file: .env
+    depends_on: [server]
+    restart: unless-stopped
